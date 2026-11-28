@@ -9,7 +9,7 @@ Không ai commit trực tiếp lên `main`.
 main                                  <- bản nộp / bản chạy được, chỉ merge từ develop
 └── develop                           <- nhánh tích hợp, luôn build + sim được
     ├── feature/tv1-datapath-alu      <- TV1: datapath, ALU PA1/PA2, assembler
-    ├── feature/tv2-decoder-fsm       <- TV2: decoder, FSM, golden model
+    ├── feature/<nhanh-cua-ban>       <- TV2: decoder, FSM, golden model
     └── feature/tv3-memory-top-harness<- TV3: ROM, RAM, OUT, top, harness C++, PPA
 ```
 
@@ -38,7 +38,7 @@ Chỉ sửa file trong vùng của mình. Đây là cách chống xung đột hi
 Bắt đầu làm:
 
 ```bash
-git switch feature/tv2-decoder-fsm
+git switch feature/<nhanh-cua-ban>
 git fetch origin
 git merge origin/develop        # lấy code mới nhất của nhóm vào nhánh mình
 ```
@@ -48,7 +48,7 @@ Kết thúc một phần việc:
 ```bash
 git add <cac-file-vua-sua>
 git commit -m "feat(decoder): them giai ma 12 lenh"
-git push -u origin feature/tv2-decoder-fsm
+git push -u origin feature/<nhanh-cua-ban>
 ```
 
 Trước khi mở Pull Request, đồng bộ lại một lần nữa để tự giải quyết xung đột trên máy mình:
@@ -63,7 +63,7 @@ git push
 ## 4. Quy tắc Pull Request
 
 1. PR từ `feature/*` vào `develop`, không bao giờ vào `main`.
-2. Tiêu đề rõ: `[TV2] Decoder + FSM`.
+2. Tiêu đề rõ: `[TVx] Mo ta ngan`.
 3. Người review là người kiểm chứng chéo ghi trong README (TV1 <-> TV3, TV2 <-> TV1).
 4. Chỉ merge khi: `make sim` chạy qua, không còn conflict, đã review.
 5. Xoá nhánh feature sau khi merge (nút Delete branch trên GitHub).
