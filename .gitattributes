@@ -1,0 +1,15 @@
+# Chuẩn hoá xuống dòng giữa Windows và Ubuntu
+* text=auto
+
+# Script và Makefile bắt buộc LF để chạy được trên Linux/WSL
+Makefile        text eol=lf
+*.sh            text eol=lf
+*.py            text eol=lf
+*.mk            text eol=lf
+
+# File mô phỏng / kết quả tổng hợp: giữ nguyên byte
+*.vcd           -text
+*.fst           -text
+*.vvp           -text
+*.hex           -text
+*.lib           -text
