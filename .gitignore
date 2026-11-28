@@ -1,0 +1,16 @@
+# Simulation / local build artifacts
+/sim/
+/build/
+/obj_dir/
+/synth/*.v
+/synth/*.json
+/synth/*.log
+*.vcd
+*.fst
+*.vvp
+__pycache__/
+*.pyc
+.env
+
+# Local practice report (not official PPA)
+/synth/reports/practice_output_port.log
