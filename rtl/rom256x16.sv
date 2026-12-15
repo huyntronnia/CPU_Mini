@@ -1,16 +1,15 @@
 `timescale 1ns/1ps
-module rom256x16 (
+module rom256x16 #(
+    parameter INIT_FILE = "data/program.hex"
+) (
     input  logic [7:0]  addr,
-    output logic [15:0] data
+    output logic [15:0] instr
 );
-    // Vi du ROM 256 lenh x 16 bit.
-    // 16 bit la LUA CHON TAM THOI cho bai thuc hanh,
-    // KHONG PHAI do rong lenh CPU ma nhom da thong nhat.
     logic [15:0] mem [0:255];
 
     initial begin
-        $readmemh("data/rom.hex", mem);
+        $readmemh(INIT_FILE, mem);
     end
 
-    assign data = mem[addr];
+    assign instr = mem[addr];
 endmodule

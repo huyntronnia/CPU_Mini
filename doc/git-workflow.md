@@ -64,7 +64,7 @@ git push
 
 1. PR từ `feature/*` vào `develop`, không bao giờ vào `main`.
 2. Tiêu đề rõ: `[TVx] Mo ta ngan`.
-3. Người review là người kiểm chứng chéo ghi trong README (TV1 <-> TV3, TV2 <-> TV1).
+3. Người review là người kiểm chứng chéo ghi trong README (TV1 kiểm chứng TV3, TV2 kiểm chứng TV1, TV3 kiểm chứng TV2).
 4. Chỉ merge khi: `make sim` chạy qua, không còn conflict, đã review.
 5. Xoá nhánh feature sau khi merge (nút Delete branch trên GitHub).
 6. Merge `develop` -> `main` bằng PR, gắn tag bản nộp: `git tag -a v1.0 -m "Ban nop"`.

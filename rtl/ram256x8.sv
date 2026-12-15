@@ -1,20 +1,25 @@
 `timescale 1ns/1ps
-module ram256x8 (
+module ram256x8 #(
+    parameter INIT_FILE = "data/data.hex"
+) (
     input  logic       clk,
     input  logic       we,
-    input  logic [7:0] addr,
+    input  logic [7:0] raddr,
+    input  logic [7:0] waddr,
     input  logic [7:0] wdata,
     output logic [7:0] rdata
 );
-    // 256 dia chi, moi dia chi chua 8 bit.
     logic [7:0] mem [0:255];
 
-    // Ghi tai canh len clock.
-    always_ff @(posedge clk) begin
-        if (we)
-            mem[addr] <= wdata;
+    initial begin
+        $readmemh(INIT_FILE, mem);
     end
 
-    // Doc bat dong bo: doi addr la rdata thay doi.
-    assign rdata = mem[addr];
+    always_ff @(posedge clk) begin
+        if (we) begin
+            mem[waddr] <= wdata;
+        end
+    end
+
+    assign rdata = mem[raddr];
 endmodule
