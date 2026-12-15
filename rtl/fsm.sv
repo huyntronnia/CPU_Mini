@@ -225,4 +225,3 @@ module fsm (
     end
 
 endmodule
-
