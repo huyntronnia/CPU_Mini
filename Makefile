@@ -16,6 +16,8 @@ else ifeq ($(TB_TOP),tb_decoder)
 	RTL_SRCS := rtl/decoder.sv
 else ifeq ($(TB_TOP),tb_fsm)
 	RTL_SRCS := rtl/fsm.sv
+else ifeq ($(TB_TOP),tb_alu)
+	RTL_SRCS := rtl/$(PA)/alu.sv
 else ifeq ($(TB_TOP),tb_top)
 	RTL_SRCS := $(CPU_CORE_SRCS)
 else
