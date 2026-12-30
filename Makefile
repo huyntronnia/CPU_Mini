@@ -38,6 +38,7 @@ help:
 	@echo "make wave                   mo sim/memory.vcd bang GTKWave"
 	@echo "make synth PA=pa1           map CPU and ALU to SKY130 HD"
 	@echo "make timing PA=pa1          synthesis and pre-layout OpenSTA (Docker)"
+	@echo "make benchmark PA=pa1       verify Multiply and Max, measure CPI and toggles"
 	@echo "make synth-output-port      original practice example"
 	@echo "make clean                  xoa thu muc sim/"
 
@@ -184,3 +185,13 @@ timing: synth
 		if grep -E 'Error:|No paths found|unconstrained endpoints' "$$log"; then exit 1; fi; \
 		echo "$$top"; grep -c "VIOLATED" "$$log" | xargs echo "Violations:"; grep 'worst slack' "$$log"; \
 	done
+
+.PHONY: benchmark
+BENCH_DIR := build/bench/$(PA)
+benchmark:
+	@mkdir -p $(BENCH_DIR)
+	@verilator --cc --exe --build --trace -Wall -Wno-fatal -j 4 \
+		--top-module cpu8_top --Mdir $(BENCH_DIR)/obj \
+		$(CPU_CORE_SRCS) $(abspath sw/harness/main.cpp) >$(BENCH_DIR)/build.log 2>&1 \
+		|| { tail -30 $(BENCH_DIR)/build.log; exit 1; }
+	@python3 sw/scripts/benchmark.py $(BENCH_DIR)

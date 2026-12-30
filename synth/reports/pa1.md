@@ -57,3 +57,27 @@ khởi tạo nếu triển khai phần cứng. Diện tích trên là tổng di�
 - Yosys SAT chứng minh ALU độc lập sau ánh xạ tương đương RTL cho cả hai cấu hình.
 - Verilator lint đạt. RTL so với Golden Model đạt 10/10 ca, 2829 lệnh khớp.
 - Chưa kiểm chứng tương đương toàn CPU ở mức cổng hoặc đo công suất.
+
+## Hoạt động chuyển mạch và CPI ở mức RTL
+
+Chạy `make benchmark PA=pa1` từ thư mục gốc với Verilator 5.020.
+Dữ liệu đầu vào mặc định trong data/multiply và data/max. Kết quả ở
+`build/bench/pa1/summary.csv`. Mỗi chương trình có cpu.vcd, rtl.jsonl,
+golden.jsonl, compare.log, cpu.json và alu.json trong thư mục tương ứng.
+
+| Chương trình | OUT | Chu kỳ | Lệnh | CPI | Bit đảo gồm clock | Bỏ clock | Bỏ clock/chu kỳ | ALU/chu kỳ |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Multiply (7 × 9) | 63 | 369 | 86 | 4,2907 | 7903 | 7166 | 19,4201 | 2,7561 |
+| Max (3, 12, 7, 250, 9) | 250 | 314 | 73 | 4,3014 | 7523 | 6896 | 21,9618 | 3,0924 |
+
+CPI bằng số chu kỳ hoạt động chia số lệnh commit, gồm HALT và bỏ hai chu kỳ
+reset. Đếm từ cạnh lên đầu tiên sau reset đến cạnh lên HALT. Tất cả 159 lệnh
+khớp Golden Model. Số chu kỳ từ VCD khớp harness và tổng độ trễ các lệnh theo
+bảng điều khiển. Hai lần build riêng cho VCD và CSV giống nhau.
+
+Đếm chuyển mức 0↔1 trên các tín hiệu VCD trong TOP.cpu8_top (77 ID, 553 bit,
+gồm trace), bỏ X/Z và khử trùng theo ID. Phạm vi u_alu gồm cả cổng và
+tín hiệu nội bộ (1017 lần đảo cho Multiply và 971 cho Max), đã nằm trong
+phạm vi CPU. Số liệu phụ thuộc tập tín hiệu được ghi và dữ liệu đầu vào.
+Đây là hoạt động RTL, không quy đổi trực tiếp sang công suất hay hoạt động
+của netlist sau chèn đệm.
