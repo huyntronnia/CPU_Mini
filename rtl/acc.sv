@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 // Thanh ghi tich luy 8 bit: reset dong bo muc thap, ghi canh len khi we=1.
 module acc (
     input  logic       clk,

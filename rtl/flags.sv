@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 // Co Z/C, moi co co enable rieng (flags_we_z / flags_we_c tu FSM).
 // z_in phai tinh tu gia tri ACC MOI (sau mux acc_sel), de LOAD cung cap nhat Z.
 module flags (

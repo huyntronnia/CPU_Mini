@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 // ALU 8 bit - Phuong an 1 (PA1): ADD va SUB la hai bieu thuc rieng.
 // alu_op (khop fsm.sv): 000 ADD, 001 SUB, 010 AND, 011 OR, 100 XOR.
 // z : result == 0.
@@ -23,7 +24,7 @@ module alu (
         c      = 1'b0;
         case (alu_op)
             3'd0: begin result = sum9[7:0];  c = sum9[8];  end
-            3'd1: begin result = diff9[7:0]; c = (a >= b); end
+            3'd1: begin result = diff9[7:0]; c = ~diff9[8]; end
             3'd2: result = a & b;
             3'd3: result = a | b;
             3'd4: result = a ^ b;

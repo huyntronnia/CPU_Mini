@@ -1,3 +1,4 @@
+`timescale 1ns/1ps
 // Program counter 8 bit. we=0: giu. we=1: sel=1 -> target, sel=0 -> pc+1 (mod 256).
 module pc (
     input  logic       clk,
