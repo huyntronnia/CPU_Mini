@@ -107,9 +107,9 @@ module tb_alu;
         check(8'hFF, 8'h00, 3'd4, 8'hFF, 0, 0);
 
         // Invalid ALU operations
-        check(8'hFF, 8'hFF, 3'd5, 8'h00, 0, 0);
-        check(8'hFF, 8'hFF, 3'd6, 8'h00, 0, 0);
-        check(8'hFF, 8'hFF, 3'd7, 8'h00, 0, 0);
+        check(8'hFF, 8'hFF, 3'd5, 8'h00, 1, 0);
+        check(8'hFF, 8'hFF, 3'd6, 8'h00, 1, 0);
+        check(8'hFF, 8'hFF, 3'd7, 8'h00, 1, 0);
 
         $display("---------------------------");
         $display("PASSED = %0d", passed);

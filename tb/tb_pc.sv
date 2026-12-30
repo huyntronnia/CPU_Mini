@@ -21,7 +21,7 @@ module tb_pc;
         .we(we),
         .sel(sel),
         .target(target),
-        .q(q)
+        .pc_q(q)
     );
 
     task automatic check(
