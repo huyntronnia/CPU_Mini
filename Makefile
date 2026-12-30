@@ -36,7 +36,9 @@ help:
 	@echo "make demo [PA=pa1] [PROG=...] [DATA=...]  chay demo C++/Verilator tren cpu8_top"
 	@echo "make toggle [VCD=sim/demo.vcd]            dem bit dao 0<->1 tu file VCD"
 	@echo "make wave                   mo sim/memory.vcd bang GTKWave"
-	@echo "make synth                  tong hop thu output_port voi SKY130 Liberty"
+	@echo "make synth PA=pa1           map CPU and ALU to SKY130 HD"
+	@echo "make timing PA=pa1          synthesis and pre-layout OpenSTA (Docker)"
+	@echo "make synth-output-port      original practice example"
 	@echo "make clean                  xoa thu muc sim/"
 
 lint:
@@ -148,7 +150,7 @@ toggle:
 wave: sim
 	gtkwave sim/memory.vcd
 
-synth:
+synth-output-port:
 	@test -s "$(LIB)" || (echo "Missing SKY130 Liberty: $(LIB)"; exit 1)
 	@mkdir -p sim synth/reports
 	yosys -Q -T -l synth/reports/practice_output_port.log -p "read_verilog -sv rtl/output_port.sv; synth -top output_port; dfflibmap -liberty $(LIB); abc -liberty $(LIB); clean; stat -liberty $(LIB); write_verilog -noattr synth/output_port_sky130.v"
@@ -157,3 +159,28 @@ synth:
 
 clean:
 	rm -rf sim
+
+.PHONY: synth-output-port
+PROFILE ?= buffered
+SYNTH_DIR := build/synth/$(PA)/$(PROFILE)
+synth:
+	@test -s "$(LIB)" || (echo "Missing SKY130 Liberty: $(LIB)"; exit 1)
+	@test -s rtl/$(PA)/alu.sv || (echo "Missing RTL for $(PA)"; exit 1)
+	@PROFILE="$(PROFILE)" bash synth/map.sh "$(LIB)" "$(SYNTH_DIR)" cpu8_top $(CPU_CORE_SRCS)
+	@PROFILE="$(PROFILE)" bash synth/map.sh "$(LIB)" "$(SYNTH_DIR)" alu rtl/$(PA)/alu.sv
+
+	@bash synth/equiv-alu.sh "$(LIB)" "$(SYNTH_DIR)" rtl/$(PA)/alu.sv
+
+PERIOD ?= 20
+STA_IMAGE ?= ghcr.io/efabless/openlane2:2.3.10
+.PHONY: timing
+timing: synth
+	@set -e; for top in cpu8_top alu; do \
+		log="$(SYNTH_DIR)/$$top/timing.log"; \
+		docker run --rm --network none --entrypoint sta \
+			-v "$(abspath $(SYNTH_DIR)):/work:ro" -v "$(abspath $(LIB)):/liberty.lib:ro" \
+			-v "$(CURDIR)/synth/timing.tcl:/timing.tcl:ro" -e TOP=$$top -e PERIOD=$(PERIOD) \
+			$(STA_IMAGE) -no_init -exit /timing.tcl > "$$log" 2>&1 || { tail "$$log"; exit 1; }; \
+		if grep -E 'Error:|No paths found|unconstrained endpoints' "$$log"; then exit 1; fi; \
+		echo "$$top"; grep -c "VIOLATED" "$$log" | xargs echo "Violations:"; grep 'worst slack' "$$log"; \
+	done
