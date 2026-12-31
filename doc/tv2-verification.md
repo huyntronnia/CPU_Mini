@@ -71,13 +71,31 @@ Regression command: make verify PA=pa1
 Generated simulation files are kept locally
 and are not committed to GitHub.
 
-## 7. Pending Work
 
-- ALU PA2 verification after TV1 delivery.
-- Confirm unused ALU opcode behavior with TV1.
-- Fibonacci regression after program delivery.
+## 7. PA2 Verification
+
+Verified commit: 465f18e (TV1 PR #6).
+
+| Test | Result |
+|---|---|
+| ALU PA2 | 20/20 PASS |
+| PA1/PA2 exhaustive vectors | 524288/524288 PASS |
+| CPU Top PA2 | PASS |
+| RTL vs Golden Model PA2 | 10/10 PASS |
+| Matched instruction commits | 2829 |
+
+Regression command: make verify PA=pa2
+
+Evidence:
+- CPU_Mini/sim/logs/tb_alu_pa2.log
+- CPU_Mini_verify_pa2/sim/equiv/result.log
+- CPU_Mini_verify_pa2/sim/tb_top_pa2.log
+- CPU_Mini_verify_pa2/sim/verify/
+
+## 8. Pending Work
+
+- Fibonacci regression after TV1 delivery.
 - Final integrated regression and team review.
 
-Conclusion: PA1 passed all executed verification
-cases. PA2 has not yet been verified.
-
+Conclusion: PA1 and PA2 passed all executed
+verification cases. No functional mismatch detected.
