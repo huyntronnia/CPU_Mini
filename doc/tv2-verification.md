@@ -92,10 +92,33 @@ Evidence:
 - CPU_Mini_verify_pa2/sim/tb_top_pa2.log
 - CPU_Mini_verify_pa2/sim/verify/
 
-## 8. Pending Work
 
-- Fibonacci regression after TV1 delivery.
-- Final integrated regression and team review.
+## 8. Fibonacci Verification
 
-Conclusion: PA1 and PA2 passed all executed
-verification cases. No functional mismatch detected.
+Verified commit: 9b775c8 (TV1 PR #9).
+
+| Test case | PA1 | PA2 |
+|---|---|---|
+| Default | PASS | PASS |
+| Count 0 | PASS | PASS |
+| Count 1 | PASS | PASS |
+| Overflow | PASS | PASS |
+
+Fibonacci matched commits: 390 per architecture.
+
+## 9. Final Functional Regression
+
+| Architecture | Passed cases | Matched commits |
+|---|---|---|
+| PA1 | 14/14 | 3219 |
+| PA2 | 14/14 | 3219 |
+| Total | 28/28 | 6438 |
+
+Evidence:
+- CPU_Mini_verify_fibonacci/sim/
+
+All executed functional verification cases passed.
+No functional mismatch detected.
+
+Pending: final team review, PR merges and
+regression on the final integrated version.
