@@ -38,7 +38,7 @@ def run(case, expected):
     print(case, comparison.strip())
     trace = [json.loads(s) for s in (work / "rtl.jsonl").read_text().splitlines()]
     outputs = [r["out_data"] for r in trace if r["out_valid"]]
-    if (outputs != [expected] or len(trace) != instructions or not trace[-1]["halted"]
+    if (outputs != expected or len(trace) != instructions or not trace[-1]["halted"]
             or any(r["fault"] or not r["trace_valid"] for r in trace)
             or sum(LATENCY[r["trace_ir"] >> 12] for r in trace) != cycles):
         raise ValueError(f"{case}: inconsistent trace, output or instruction latency")
@@ -57,13 +57,17 @@ def run(case, expected):
     alu = measure("alu", "TOP.cpu8_top.u_alu")
     if cpu["total_toggles"] - cpu["non_clk_toggles"] != 2 * cycles - 1:
         raise ValueError(f"{case}: unexpected clock window")
-    return dict(program=case, output=outputs[0], cycles=cycles, commits=instructions,
+    return dict(program=case, output=" ".join(map(str, outputs)), cycles=cycles, commits=instructions,
                 cpi=round(cycles / instructions, 4), including_clk=cpu["total_toggles"],
                 non_clk=cpu["non_clk_toggles"], per_cycle=round(cpu["non_clk_toggles_per_cycle"], 4),
                 alu=alu["non_clk_toggles"], alu_per_cycle=round(alu["non_clk_toggles_per_cycle"], 4))
 
 
-rows = [run("multiply", 63), run("max", 250)]
+rows = [
+    run("fibonacci", [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]),
+    run("multiply", [63]),
+    run("max", [250]),
+]
 with (BUILD / "summary.csv").open("w", newline="") as out:
     writer = csv.DictWriter(out, fieldnames=rows[0], lineterminator="\n")
     writer.writeheader()

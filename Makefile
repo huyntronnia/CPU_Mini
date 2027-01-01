@@ -27,7 +27,7 @@ endif
 .PHONY: help lint sim sim-verilator sim-control sim-control-verilator demo toggle wave synth clean
 
 help:
-	@echo "make verify                 so sanh 10 ca RTL voi Golden Model TV2 (PA=pa1)"
+	@echo "make verify                 so sanh 14 ca RTL voi Golden Model TV2 (PA=pa1)"
 	@echo "make lint                   kiem tra RTL bang Verilator"
 	@echo "make sim [TB_TOP=...]       mo phong bang Icarus Verilog (mac dinh: tb_memory)"
 	@echo "make sim-verilator [TB_TOP=...] mo phong bang Verilator"
@@ -38,7 +38,9 @@ help:
 	@echo "make wave                   mo sim/memory.vcd bang GTKWave"
 	@echo "make synth PA=pa1           map CPU and ALU to SKY130 HD"
 	@echo "make timing PA=pa1          synthesis and pre-layout OpenSTA (Docker)"
-	@echo "make benchmark PA=pa1       verify Multiply and Max, measure CPI and toggles"
+	@echo "make benchmark PA=pa1       verify Fibonacci, Multiply and Max, measure CPI and toggles"
+	@echo "make alu-equiv              compare PA1 and PA2 on all 524288 vectors"
+	@echo "make timing-program PA=pa2 PROGRAM=max  map one ROM image"
 	@echo "make synth-output-port      original practice example"
 	@echo "make clean                  xoa thu muc sim/"
 
@@ -94,7 +96,8 @@ demo:
 # Use local files first, then existing Git refs for missing dependencies.
 TV1_REF ?= origin/feature/tv1-datapath-alu
 TV2_REF ?= origin/feature/tv2-decoder-fsm
-VERIFY_CASES := default multiply max_value overflow zero_count zero_operand \
+VERIFY_CASES := fibonacci fib_count0 fib_count1 fib_overflow \
+                default multiply max_value overflow zero_count zero_operand \
                 max max_count0 max_first_unsigned max_last_ram_end
 
 .PHONY: verify
@@ -128,6 +131,8 @@ verify:
 			default) src=data ;; \
 			max) src=data/max ;; \
 			max_count0|max_first_unsigned|max_last_ram_end) src=data/max; data="data_$${name#max_}.hex" ;; \
+			fibonacci) src=data/fibonacci ;; \
+			fib_count0|fib_count1|fib_overflow) src=data/fibonacci; data="data_$${name#fib_}.hex" ;; \
 			multiply) src=data/multiply; ref="$(TV2_REF)" ;; \
 			*) src="data/multiply/cases/$$name"; ref="$(TV2_REF)" ;; \
 		esac; \
@@ -195,3 +200,22 @@ benchmark:
 		$(CPU_CORE_SRCS) $(abspath sw/harness/main.cpp) >$(BENCH_DIR)/build.log 2>&1 \
 		|| { tail -30 $(BENCH_DIR)/build.log; exit 1; }
 	@python3 sw/scripts/benchmark.py $(BENCH_DIR)
+
+.PHONY: alu-equiv
+alu-equiv:
+	@mkdir -p build/equiv
+	sed -E 's/^module alu[[:space:]]*\(/module alu_pa2 (/' rtl/pa2/alu.sv >build/equiv/alu_pa2.sv
+	iverilog -g2012 -s tb_alu_equiv -o build/equiv/alu.vvp rtl/pa1/alu.sv build/equiv/alu_pa2.sv tb/tb_alu_equiv.sv
+	vvp build/equiv/alu.vvp
+
+# Isolate each ROM image without changing the tracked default data files.
+.PHONY: timing-program
+timing-program:
+	@case "$(PROGRAM)" in fibonacci|multiply|max) ;; *) echo "Use PROGRAM=fibonacci, multiply or max"; exit 1;; esac
+	@set -e; work=$$(mktemp -d); trap 'rm -rf "$$work"' EXIT; \
+		mkdir -p "$$work/data"; cp -r rtl "$$work/"; \
+		cp data/$(PROGRAM)/{program,data}.hex "$$work/data/"; \
+		cp Makefile "$$work/"; mkdir "$$work/synth"; cp synth/*.sh synth/*.tcl synth/abc.constr "$$work/synth/"; \
+		$(MAKE) -C "$$work" timing LIB="$(abspath $(LIB))"; \
+		dest="build/programs/$(PROGRAM)/$(SYNTH_DIR)"; mkdir -p "$$dest"; \
+		cp -r "$$work/$(SYNTH_DIR)"/{cpu8_top,alu} "$$dest/"

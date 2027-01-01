@@ -42,7 +42,7 @@ Makefile hiện là bản thực hành đã chỉnh đường dẫn. Khi nhận 
 của giảng viên, thay bằng bản gốc và chỉ sửa phần cấu hình của nhóm theo yêu cầu.
 Dùng make demo để chạy CPU với harness C++.
 
-## Tổng hợp PA1
+## So sánh PA1 và PA2
 
 Chạy `make synth PA=pa1` để tổng hợp CPU và ALU độc lập, kiểm tra tương đương ALU.
 Chạy `make timing PA=pa1` để tổng hợp và phân tích timing bằng Docker.
@@ -51,5 +51,10 @@ Bài thực hành Output Port dùng `make synth-output-port`.
 | Phương án | Cell | FF | Diện tích cell (µm²) | Độ sâu trước mapping |
 |---|---:|---:|---:|---:|
 | PA1 buffered | 6261 | 2181 | 89568.4032 | 24 |
+| PA2 buffered | 6245 | 2181 | 89493.3312 | 36 |
 
 [Xem điều kiện đo, giới hạn và kết quả PA1](synth/reports/pa1.md).
+
+[So sánh PA1 và PA2 trên Fibonacci, Multiply và Max](synth/reports/pa1-pa2.md).
+Bảng trên dùng ROM mặc định. Chạy `make alu-equiv` để so sánh hai ALU.
+Dùng `make verify PA=pa2` cho 14 ca, `make benchmark PA=pa2` cho ba chương trình.
