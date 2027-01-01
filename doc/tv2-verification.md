@@ -71,13 +71,54 @@ Regression command: make verify PA=pa1
 Generated simulation files are kept locally
 and are not committed to GitHub.
 
-## 7. Pending Work
 
-- ALU PA2 verification after TV1 delivery.
-- Confirm unused ALU opcode behavior with TV1.
-- Fibonacci regression after program delivery.
-- Final integrated regression and team review.
+## 7. PA2 Verification
 
-Conclusion: PA1 passed all executed verification
-cases. PA2 has not yet been verified.
+Verified commit: 465f18e (TV1 PR #6).
 
+| Test | Result |
+|---|---|
+| ALU PA2 | 20/20 PASS |
+| PA1/PA2 exhaustive vectors | 524288/524288 PASS |
+| CPU Top PA2 | PASS |
+| RTL vs Golden Model PA2 | 10/10 PASS |
+| Matched instruction commits | 2829 |
+
+Regression command: make verify PA=pa2
+
+Evidence:
+- CPU_Mini/sim/logs/tb_alu_pa2.log
+- CPU_Mini_verify_pa2/sim/equiv/result.log
+- CPU_Mini_verify_pa2/sim/tb_top_pa2.log
+- CPU_Mini_verify_pa2/sim/verify/
+
+
+## 8. Fibonacci Verification
+
+Verified commit: 9b775c8 (TV1 PR #9).
+
+| Test case | PA1 | PA2 |
+|---|---|---|
+| Default | PASS | PASS |
+| Count 0 | PASS | PASS |
+| Count 1 | PASS | PASS |
+| Overflow | PASS | PASS |
+
+Fibonacci matched commits: 390 per architecture.
+
+## 9. Final Functional Regression
+
+| Architecture | Passed cases | Matched commits |
+|---|---|---|
+| PA1 | 14/14 | 3219 |
+| PA2 | 14/14 | 3219 |
+| Total | 28/28 | 6438 |
+
+Evidence:
+- CPU_Mini_verify_fibonacci/sim/
+
+All executed functional verification cases passed.
+No functional mismatch detected.
+
+Pending: final team review, PR merges and
+regression on the final integrated version.
