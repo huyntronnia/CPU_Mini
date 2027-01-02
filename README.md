@@ -17,14 +17,14 @@ mô hình vàng Python, demo Verilator/C++ và so sánh PPA hai phương án ALU
 Không coi testbench thực hành cá nhân là unit test chính thức của nhóm.
 
 ## Cấu trúc
-- rtl/: RTL tổng hợp được; top.sv sẽ được nhóm triển khai.
+- rtl/: RTL tổng hợp được; top.sv tích hợp cpu8_top.
 - rtl/pa1/ và rtl/pa2/: ALU hai phương án, cùng tên module và giao diện.
-- tb/: testbench; tb_memory.sv hiện là bài thực hành, tb_top.sv chưa có.
+- tb/: testbench; bao gồm tb_memory.sv và tb_top.sv.
 - sim/: kết quả mô phỏng cục bộ, không commit.
 - synth/reports/: kết quả PPA chính thức khi có RTL và thư viện thống nhất.
 - sw/harness/: Verilator C++.
 - sw/model/: mô hình vàng Python.
-- sw/scripts/: assembler, toggle_count.py (chưa triển khai).
+- sw/scripts/: compare_trace.py, toggle_count.py.
 - data/: dữ liệu HEX/testbench; rom.hex hiện chỉ là dữ liệu thực hành.
 - doc/: đặc tả, nhật ký lỗi, nhật ký AI, hình và báo cáo PDF.
 
@@ -40,14 +40,21 @@ make synth LIB=/duong/dan/sky130_fd_sc_hd__tt_025C_1v80.lib
 
 Makefile hiện là bản thực hành đã chỉnh đường dẫn. Khi nhận được Makefile gốc
 của giảng viên, thay bằng bản gốc và chỉ sửa phần cấu hình của nhóm theo yêu cầu.
-Mục make demo chính thức sẽ bổ sung sau khi có top và harness C++.
+Dùng make demo để chạy CPU với harness C++.
 
-## Bảng PPA (chưa đo)
+## So sánh PA1 và PA2
 
-| Phương án | Cell | FF | Diện tích (µm²) | Độ sâu logic | Bit đảo/chu kỳ | Chu kỳ Fib | Chu kỳ nhân | Chu kỳ max |
-|---|---|---|---|---|---|---|---|---|
-| PA1 | — | — | — | — | — | — | — | — |
-| PA2 | — | — | — | — | — | — | — | — |
+Chạy `make synth PA=pa1` để tổng hợp CPU và ALU độc lập, kiểm tra tương đương ALU.
+Chạy `make timing PA=pa1` để tổng hợp và phân tích timing bằng Docker.
+Bài thực hành Output Port dùng `make synth-output-port`.
 
-Kết quả tổng hợp Output Port thực hành không phải PPA của CPU.
-Chưa chốt thư viện Liberty chính thức do giảng viên cấp.
+| Phương án | Cell | FF | Diện tích cell (µm²) | Độ sâu trước mapping |
+|---|---:|---:|---:|---:|
+| PA1 buffered | 6261 | 2181 | 89568.4032 | 24 |
+| PA2 buffered | 6245 | 2181 | 89493.3312 | 36 |
+
+[Xem điều kiện đo, giới hạn và kết quả PA1](synth/reports/pa1.md).
+
+[So sánh PA1 và PA2 trên Fibonacci, Multiply và Max](synth/reports/pa1-pa2.md).
+Bảng trên dùng ROM mặc định. Chạy `make alu-equiv` để so sánh hai ALU.
+Dùng `make verify PA=pa2` cho 14 ca, `make benchmark PA=pa2` cho ba chương trình.
